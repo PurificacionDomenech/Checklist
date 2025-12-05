@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MI RESPETO A MI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #68b5dc;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 24px;
+        }
+        #contenedor {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgb(238, 192, 235);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 18px;
+        }
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+        }
+        .completada {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+        .ok {
+            margin-left: 10px;
+            color: #28a745;
+            font-weight: bold;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #0f8e9e;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        @media (max-width: 500px) {
+            #contenedor {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 20px;
+            }
+            li {
+                font-size: 16px;
+            }
+            input[type="checkbox"] {
+                width: 18px;
+                height: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="contenedor">
+        <h1>ME RESPETO A MI</h1>
+        <ul id="listaTareas"></ul>
+        <button onclick="resetearLista()">Resetear </button>
+    </div>
+
+    <script>
+        // Lista de tareas fija (puedes modificarla)
+        const tareas = [
+            "HICE MI CHECKLIST",
+            "TRABAJE EN MI HORARIO",
+            "EVITE DISTRACIONES",
+            "ACEPTE MI OPERATIVA",
+            "OPERE DESDE ESTADISTICA",
+            "RESPETE NUMERO DE OPERACIONES",
+            "ESTABA PRESENTE",
+            "NO ME CONDICIONO QUERER TENER RAZON",
+            "MI DIARIO",
+            "ANOTE MI RESULTADO",
+            "TRABAJO TERMINADO"
+        ];
+
+        // Cargar estado guardado o inicializar
+        let estadoTareas = JSON.parse(localStorage.getItem('estadoTareas')) || 
+                          tareas.map(() => false);
+
+        function mostrarTareas() {
+            const lista = document.getElementById('listaTareas');
+            lista.innerHTML = '';
+            tareas.forEach((tarea, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <input type="checkbox" ${estadoTareas[index] ? 'checked' : ''} 
+                           onchange="marcarTarea(${index}, this)">
+                    <span ${estadoTareas[index] ? 'class="completada"' : ''}>
+                        ${tarea}
+                    </span>
+                    ${estadoTareas[index] ? '<span class="ok">OK</span>' : ''}
+                `;
+                lista.appendChild(li);
+            });
+        }
+
+        function marcarTarea(index, checkbox) {
+            estadoTareas[index] = checkbox.checked;
+            localStorage.setItem('estadoTareas', JSON.stringify(estadoTareas));
+            mostrarTareas();
+        }
+
+        function resetearLista() {
+            estadoTareas = tareas.map(() => false);
+            localStorage.setItem('estadoTareas', JSON.stringify(estadoTareas));
+            mostrarTareas();
+        }
+
+        // Mostrar tareas al cargar
+        mostrarTareas();
+    </script>
+</body>
+</html>
