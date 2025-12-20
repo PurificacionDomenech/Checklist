@@ -3,142 +3,446 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MI RESPETO A MI</title>
+    <title>Gestor de Listas Pro</title>
     <style>
+        :root {
+            --bg-color: #f4f6f8;
+            --container-bg: #ffffff;
+            --text-color: #2c3e50;
+            --border-color: #e9ecef;
+            --primary-color: #007bff;
+            --primary-hover: #0056b3;
+            --delete-color: #dc3545;
+            --ok-color: #28a745;
+            --shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Variables para Modo Oscuro */
+        body.dark-mode {
+            --bg-color: #1a1a1a;
+            --container-bg: #2d2d2d;
+            --text-color: #e0e0e0;
+            --border-color: #404040;
+            --primary-color: #4dabf7;
+            --primary-hover: #337ab7;
+            --shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
             padding: 20px;
-            background-color: #68b5dc;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
         }
-        h1 {
-            text-align: center;
-            color: #2c3e50;
-            font-size: 24px;
-        }
+
         #contenedor {
             max-width: 600px;
             margin: 0 auto;
-            background: rgb(238, 192, 235);
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            background: var(--container-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: background 0.3s;
         }
+
+        /* Cabecera y Controles Superiores */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 2px solid var(--border-color);
+            color: var(--text-color);
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Gestión de Listas */
+        .list-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            flex-grow: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 16px;
+        }
+
+        .btn-small {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+        }
+
+        .btn-new { background-color: var(--primary-color); }
+        .btn-del-list { background-color: var(--delete-color); }
+
+        /* Input de Nueva Tarea */
+        .input-group {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        #nuevaTareaInput {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px 0 0 5px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            outline: none;
+        }
+
+        #btnAgregar {
+            padding: 12px 20px;
+            background-color: var(--ok-color);
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Lista de Tareas */
         ul {
             list-style: none;
             padding: 0;
         }
+
         li {
             display: flex;
             align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #e9ecef;
-            font-size: 18px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            animation: fadeIn 0.3s;
         }
+
         input[type="checkbox"] {
             width: 20px;
             height: 20px;
-            margin-right: 10px;
+            margin-right: 12px;
+            cursor: pointer;
         }
+
+        /* Input editable de la tarea */
+        .task-text {
+            flex-grow: 1;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-color);
+            font-size: 18px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .task-text:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            background: var(--bg-color);
+        }
+
         .completada {
             text-decoration: line-through;
-            color: #6c757d;
+            opacity: 0.6;
         }
-        .ok {
+
+        .btn-delete-task {
+            background: none;
+            border: none;
+            color: var(--delete-color);
+            cursor: pointer;
+            font-size: 18px;
             margin-left: 10px;
-            color: #28a745;
-            font-weight: bold;
+            padding: 5px;
         }
-        button {
-            display: block;
+
+        /* Botones Inferiores */
+        .bottom-actions {
+            margin-top: 30px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-block {
             width: 100%;
             padding: 12px;
-            background-color: #0f8e9e;
-            color: white;
             border: none;
             border-radius: 5px;
             cursor: pointer;
             font-size: 16px;
-            margin-top: 20px;
+            color: white;
+            transition: opacity 0.2s;
         }
-        button:hover {
-            background-color: #0056b3;
+
+        .btn-block:hover { opacity: 0.9; }
+        .btn-reset-check { background-color: var(--primary-color); }
+        .btn-reset-factory { background-color: #6c757d; font-size: 14px; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
         }
+
         @media (max-width: 500px) {
-            #contenedor {
-                padding: 15px;
-            }
-            h1 {
-                font-size: 20px;
-            }
-            li {
-                font-size: 16px;
-            }
-            input[type="checkbox"] {
-                width: 18px;
-                height: 18px;
-            }
+            #contenedor { padding: 15px; }
+            h1 { font-size: 18px; }
+            .list-controls { flex-direction: column; }
+            .btn-small { width: 100%; }
         }
     </style>
 </head>
 <body>
+
     <div id="contenedor">
-        <h1>ME RESPETO A MI</h1>
-        <ul id="listaTareas"></ul>
-        <button onclick="resetearLista()">Resetear </button>
+        <header>
+            <h1>📋 Checklist Pro</h1>
+            <button class="theme-toggle" onclick="toggleTheme()">🌓 Tema</button>
+        </header>
+
+        <div class="list-controls">
+            <select id="selectorListas" onchange="cambiarLista()"></select>
+            <button class="btn-small btn-new" onclick="crearNuevaLista()">+ Nueva Lista</button>
+            <button class="btn-small btn-del-list" onclick="borrarListaActual()">🗑️ Lista</button>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="nuevaTareaInput" placeholder="Escribe una nueva tarea..." onkeypress="handleEnter(event)">
+            <button id="btnAgregar" onclick="agregarTarea()">Añadir</button>
+        </div>
+
+        <ul id="listaTareas">
+            </ul>
+
+        <div class="bottom-actions">
+            <button class="btn-block btn-reset-check" onclick="desmarcarTodo()">🔄 Desmarcar Todo</button>
+            <button class="btn-block btn-reset-factory" onclick="restaurarListaOriginal()">⚠️ Restaurar Original (Trading)</button>
+        </div>
     </div>
 
     <script>
-        // Lista de tareas fija (puedes modificarla)
-        const tareas = [
-            "HICE MI CHECKLIST",
-            "TRABAJE EN MI HORARIO",
-            "EVITE DISTRACIONES",
-            "ACEPTE MI OPERATIVA",
-            "OPERE DESDE ESTADISTICA",
-            "RESPETE NUMERO DE OPERACIONES",
-            "ESTABA PRESENTE",
-            "NO ME CONDICIONO QUERER TENER RAZON",
-            "MI DIARIO",
-            "ANOTE MI RESULTADO",
-            "TRABAJO TERMINADO"
+        // --- CONSTANTES ---
+        const LISTA_TRADING_DEFAULT = [
+            "RITHMIC (CORTAGUEGO)", "NINJA CUENTA REAL", "REPLICADOR Y GESTOR",
+            "NOTICIAS", "LECTURA DEL MERCADO", "ATM CORRECTOS",
+            "GRAFICA", "DIARIO DE TRADING", "REVISIÓN"
         ];
 
-        // Cargar estado guardado o inicializar
-        let estadoTareas = JSON.parse(localStorage.getItem('estadoTareas')) || 
-                          tareas.map(() => false);
+        // --- ESTADO INICIAL ---
+        let datosApp = JSON.parse(localStorage.getItem('checklistApp_v2')) || {
+            listas: [
+                { 
+                    id: 'default', 
+                    nombre: 'Trading Diario', 
+                    tareas: LISTA_TRADING_DEFAULT.map(t => ({ texto: t, hecha: false })) 
+                }
+            ],
+            listaActiva: 'default',
+            modoOscuro: false
+        };
 
-        function mostrarTareas() {
-            const lista = document.getElementById('listaTareas');
-            lista.innerHTML = '';
-            tareas.forEach((tarea, index) => {
+        // --- FUNCIONES PRINCIPALES ---
+
+        function guardarDatos() {
+            localStorage.setItem('checklistApp_v2', JSON.stringify(datosApp));
+        }
+
+        function init() {
+            if (datosApp.modoOscuro) {
+                document.body.classList.add('dark-mode');
+            }
+            actualizarSelectorListas();
+            renderizarTareas();
+        }
+
+        // --- GESTIÓN DE TAREAS ---
+
+        function renderizarTareas() {
+            const ul = document.getElementById('listaTareas');
+            ul.innerHTML = '';
+
+            const listaActual = obtenerListaActual();
+
+            listaActual.tareas.forEach((tarea, index) => {
                 const li = document.createElement('li');
-                li.innerHTML = `
-                    <input type="checkbox" ${estadoTareas[index] ? 'checked' : ''} 
-                           onchange="marcarTarea(${index}, this)">
-                    <span ${estadoTareas[index] ? 'class="completada"' : ''}>
-                        ${tarea}
-                    </span>
-                    ${estadoTareas[index] ? '<span class="ok">OK</span>' : ''}
-                `;
-                lista.appendChild(li);
+                
+                // Checkbox
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = tarea.hecha;
+                checkbox.onchange = () => toggleTarea(index);
+
+                // Texto Editable
+                const inputTexto = document.createElement('input');
+                inputTexto.type = 'text';
+                inputTexto.value = tarea.texto;
+                inputTexto.className = `task-text ${tarea.hecha ? 'completada' : ''}`;
+                // Guardar al perder foco o cambiar
+                inputTexto.onchange = (e) => editarTarea(index, e.target.value);
+                
+                // Botón Borrar Tarea
+                const btnBorrar = document.createElement('button');
+                btnBorrar.innerHTML = '×';
+                btnBorrar.className = 'btn-delete-task';
+                btnBorrar.onclick = () => borrarTarea(index);
+
+                li.appendChild(checkbox);
+                li.appendChild(inputTexto);
+                li.appendChild(btnBorrar);
+                ul.appendChild(li);
             });
         }
 
-        function marcarTarea(index, checkbox) {
-            estadoTareas[index] = checkbox.checked;
-            localStorage.setItem('estadoTareas', JSON.stringify(estadoTareas));
-            mostrarTareas();
+        function obtenerListaActual() {
+            return datosApp.listas.find(l => l.id === datosApp.listaActiva) || datosApp.listas[0];
         }
 
-        function resetearLista() {
-            estadoTareas = tareas.map(() => false);
-            localStorage.setItem('estadoTareas', JSON.stringify(estadoTareas));
-            mostrarTareas();
+        function toggleTarea(index) {
+            const lista = obtenerListaActual();
+            lista.tareas[index].hecha = !lista.tareas[index].hecha;
+            guardarDatos();
+            renderizarTareas();
         }
 
-        // Mostrar tareas al cargar
-        mostrarTareas();
+        function editarTarea(index, nuevoTexto) {
+            const lista = obtenerListaActual();
+            lista.tareas[index].texto = nuevoTexto;
+            guardarDatos();
+            // No renderizamos todo para no perder el foco si sigue escribiendo,
+            // pero actualizamos la clase si fuera necesario.
+        }
+
+        function agregarTarea() {
+            const input = document.getElementById('nuevaTareaInput');
+            const texto = input.value.trim();
+            if (texto) {
+                const lista = obtenerListaActual();
+                lista.tareas.push({ texto: texto, hecha: false });
+                input.value = '';
+                guardarDatos();
+                renderizarTareas();
+            }
+        }
+
+        function borrarTarea(index) {
+            const lista = obtenerListaActual();
+            if(confirm('¿Borrar esta tarea?')) {
+                lista.tareas.splice(index, 1);
+                guardarDatos();
+                renderizarTareas();
+            }
+        }
+
+        function desmarcarTodo() {
+            const lista = obtenerListaActual();
+            lista.tareas.forEach(t => t.hecha = false);
+            guardarDatos();
+            renderizarTareas();
+        }
+
+        function restaurarListaOriginal() {
+            if(confirm('¿Estás seguro? Esto borrará la lista actual y pondrá la lista de Trading por defecto.')) {
+                const lista = obtenerListaActual();
+                lista.tareas = LISTA_TRADING_DEFAULT.map(t => ({ texto: t, hecha: false }));
+                guardarDatos();
+                renderizarTareas();
+            }
+        }
+
+        // --- GESTIÓN DE LISTAS ---
+
+        function actualizarSelectorListas() {
+            const selector = document.getElementById('selectorListas');
+            selector.innerHTML = '';
+            datosApp.listas.forEach(lista => {
+                const option = document.createElement('option');
+                option.value = lista.id;
+                option.text = lista.nombre;
+                if (lista.id === datosApp.listaActiva) option.selected = true;
+                selector.appendChild(option);
+            });
+        }
+
+        function cambiarLista() {
+            const selector = document.getElementById('selectorListas');
+            datosApp.listaActiva = selector.value;
+            guardarDatos();
+            renderizarTareas();
+        }
+
+        function crearNuevaLista() {
+            const nombre = prompt("Nombre de la nueva lista:");
+            if (nombre) {
+                const nuevaId = 'lista_' + Date.now();
+                datosApp.listas.push({
+                    id: nuevaId,
+                    nombre: nombre,
+                    tareas: []
+                });
+                datosApp.listaActiva = nuevaId;
+                guardarDatos();
+                actualizarSelectorListas();
+                renderizarTareas();
+            }
+        }
+
+        function borrarListaActual() {
+            if (datosApp.listas.length <= 1) {
+                alert("No puedes borrar la última lista disponible.");
+                return;
+            }
+            if (confirm("¿Borrar la lista actual y todas sus tareas de forma permanente?")) {
+                datosApp.listas = datosApp.listas.filter(l => l.id !== datosApp.listaActiva);
+                datosApp.listaActiva = datosApp.listas[0].id;
+                guardarDatos();
+                actualizarSelectorListas();
+                renderizarTareas();
+            }
+        }
+
+        // --- UTILIDADES ---
+
+        function toggleTheme() {
+            datosApp.modoOscuro = !datosApp.modoOscuro;
+            document.body.classList.toggle('dark-mode');
+            guardarDatos();
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') agregarTarea();
+        }
+
+        // Arrancar
+        init();
+
     </script>
 </body>
 </html>
